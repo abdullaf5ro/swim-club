@@ -5,7 +5,7 @@ export type Lang = "ar" | "en";
 export type Shift = "m" | "e";
 
 const ar = {
-  club: "نادي موجة للسباحة",
+  club: "Swim Club — Season 2",
   sw: "English",
   demo: "حالات",
   stepOf: (n: number) => `الخطوة ${n} من 5`,
@@ -79,7 +79,7 @@ const ar = {
 export type Texts = typeof ar;
 
 const en: Texts = {
-  club: "Mawja Swim Club",
+  club: "Swim Club — Season 2",
   sw: "عربي",
   demo: "States",
   stepOf: (n) => `Step ${n} of 5`,
