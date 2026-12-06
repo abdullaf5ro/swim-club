@@ -1,0 +1,300 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ------------------------------------------------------------------
+   Design tokens from design-system/tokens.json, same names as CSS variables.
+   Light ("Day") is the default; the app always uses it.
+   ------------------------------------------------------------------ */
+:root {
+  /* colour */
+  --surface: #f6f7fa;
+  --surface-raised: #ffffff;
+  --surface-sunken: #e8eaf0;
+  --surface-inverse: #000091;
+  --ink: #0b0e2e;
+  --ink-hover: #2a2e5c;
+  --ink-muted: #565b70;
+  --ink-inverse: #ffffff;
+  --line: #d9dce5;
+  --line-strong: #747a8f;
+  --steel: #848aa0;
+  --pace: #e1000f;
+  --pace-hover: #b8000c;
+  --on-pace: #ffffff;
+  --pace-ink: #c2000d;
+  --pace-soft: #ffe3e5;
+  --gulf: #000091;
+  --on-gulf: #ffffff;
+  --gulf-soft: #e3e3fd;
+  --rose: #f4d3d9;
+  --success: #1b7a4a;
+  --success-soft: #ddf1e5;
+  --warning: #8f5a00;
+  --warning-soft: #fcebc8;
+  --danger: #b3261e;
+  --danger-soft: #fbe1dd;
+  --focus-ring: #000091;
+  --disabled-fill: #e4e6ed;
+  --disabled-ink: #9297a8;
+
+  /* type families (fonts loaded with next/font in app/layout.tsx) */
+  --font-display: var(--font-alexandria), var(--font-readex), system-ui, sans-serif;
+  --font-sans: var(--font-readex), var(--font-alexandria), system-ui, sans-serif;
+  --font-numeric: var(--font-barlow), var(--font-readex), system-ui, sans-serif;
+
+  /* spacing (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* radius: sharp for content, pill for anything you press */
+  --radius-none: 0px;
+  --radius-xs: 2px;
+  --radius-s: 6px;
+  --radius-pill: 999px;
+
+  /* size */
+  --control-s: 36px;
+  --control-m: 48px;
+  --control-l: 56px;
+  --icon-s: 16px;
+  --icon-m: 20px;
+  --border-1: 1px;
+  --border-2: 2px;
+
+  /* layout */
+  --grid-columns-mobile: 4;
+  --grid-columns-desktop: 12;
+  --page-margin-mobile: 16px;
+  --page-margin-desktop: 64px;
+  --content-max: 1280px;
+  --measure: 68ch;
+
+  /* shadcn/ui theme mapped to the tokens.
+     primary = gulf (pace red is kept for the main button only, in PrimaryButton). */
+  --background: var(--surface-raised);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--gulf);
+  --primary-foreground: var(--on-gulf);
+  --secondary: var(--gulf-soft);
+  --secondary-foreground: var(--gulf);
+  --muted: var(--surface-sunken);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--gulf-soft);
+  --accent-foreground: var(--gulf);
+  --destructive: var(--danger);
+  --border: var(--line);
+  --input: var(--line-strong);
+  --ring: var(--focus-ring);
+  --radius: var(--radius-s);
+}
+
+/* "Night run" theme values from tokens.json (only used if a .dark class is added). */
+.dark {
+  --surface: #080a1f;
+  --surface-raised: #12152e;
+  --surface-sunken: #04050f;
+  --surface-inverse: #f6f7fa;
+  --ink: #f6f7fa;
+  --ink-hover: #d5d8e3;
+  --ink-muted: #a3a8bc;
+  --ink-inverse: #0b0e2e;
+  --line: #262a45;
+  --line-strong: #7e84a0;
+  --steel: #5a607a;
+  --pace: #ff4d57;
+  --pace-hover: #ff7078;
+  --on-pace: #0b0e2e;
+  --pace-ink: #ff7a82;
+  --pace-soft: #3d0d14;
+  --gulf: #9a9aff;
+  --on-gulf: #0b0e2e;
+  --gulf-soft: #16165a;
+  --rose: #4a2030;
+  --success: #4dc88a;
+  --success-soft: #11301f;
+  --warning: #f2b54a;
+  --warning-soft: #33260b;
+  --danger: #ff8a7a;
+  --danger-soft: #3a1511;
+  --focus-ring: #9a9aff;
+  --disabled-fill: #1e2138;
+  --disabled-ink: #5f647d;
+}
+
+/* Tailwind utilities that point at the tokens (bg-pace, text-ink-muted, font-numeric, p-space-5 ...). */
+@theme inline {
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-surface-inverse: var(--surface-inverse);
+  --color-ink: var(--ink);
+  --color-ink-hover: var(--ink-hover);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-inverse: var(--ink-inverse);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-steel: var(--steel);
+  --color-pace: var(--pace);
+  --color-pace-hover: var(--pace-hover);
+  --color-on-pace: var(--on-pace);
+  --color-pace-ink: var(--pace-ink);
+  --color-pace-soft: var(--pace-soft);
+  --color-gulf: var(--gulf);
+  --color-on-gulf: var(--on-gulf);
+  --color-gulf-soft: var(--gulf-soft);
+  --color-rose: var(--rose);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-focus-ring: var(--focus-ring);
+  --color-disabled-fill: var(--disabled-fill);
+  --color-disabled-ink: var(--disabled-ink);
+
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-display);
+  --font-display: var(--font-display);
+  --font-numeric: var(--font-numeric);
+
+  --spacing-space-1: var(--space-1);
+  --spacing-space-2: var(--space-2);
+  --spacing-space-3: var(--space-3);
+  --spacing-space-4: var(--space-4);
+  --spacing-space-5: var(--space-5);
+  --spacing-space-6: var(--space-6);
+  --spacing-space-7: var(--space-7);
+  --spacing-space-8: var(--space-8);
+  --spacing-space-9: var(--space-9);
+  --spacing-control-s: var(--control-s);
+  --spacing-control-m: var(--control-m);
+  --spacing-control-l: var(--control-l);
+  --spacing-icon-s: var(--icon-s);
+  --spacing-icon-m: var(--icon-m);
+
+  --radius-pill: var(--radius-pill);
+
+  /* shadcn/ui */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: var(--radius-xs);
+  --radius-md: var(--radius-s);
+  --radius-lg: var(--radius-s);
+  --radius-xl: var(--radius-s);
+  --radius-2xl: var(--radius-s);
+  --radius-3xl: var(--radius-s);
+  --radius-4xl: var(--radius-s);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-focus-ring;
+    min-width: 0;
+  }
+  html,
+  body {
+    height: 100%;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    background: var(--surface);
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: clip;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: var(--space-5) max(var(--page-margin-mobile), env(safe-area-inset-left, 0px));
+  }
+  /* Arabic needs taller leading (body-ar 16/28) and never letter-spacing. */
+  [lang="ar"] {
+    line-height: 1.75;
+  }
+  [lang="ar"] * {
+    letter-spacing: 0 !important;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
+  :focus-visible {
+    outline: var(--border-2) solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Laptop: centred 390px phone frame. Phone: the app fills the screen. No shadows. */
+.phone {
+  color-scheme: light;
+  width: 390px;
+  max-width: 100%;
+  height: 844px;
+  max-height: calc(100svh - 80px);
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-radius: 44px;
+  border: 10px solid var(--ink);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+.cap {
+  color: var(--ink-muted);
+  font-size: 13px;
+  margin: var(--space-3) 0 0;
+  text-align: center;
+}
+@media (max-width: 520px) {
+  body {
+    padding: 0;
+  }
+  .phone {
+    width: 100%;
+    height: 100svh;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+  }
+  .cap {
+    display: none;
+  }
+}
+
+/* Mirror direction-based icons in Arabic */
+[dir="rtl"] .flip {
+  transform: scaleX(-1);
+}

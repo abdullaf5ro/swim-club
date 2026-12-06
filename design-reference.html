@@ -1,0 +1,190 @@
+<title>Mawja Swim Club</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a calm, trustworthy club app for busy parents
+   IDEA a pool seen from above: lanes, ropes, clear water; each step is a lane length
+   PICTURE drawn pool-lane tiles on season cards and a big lane-rope check on confirmation
+   COLOUR white ground, ink #0d2238, water blue #0a6fd6, reward green #12924f on #e8f7ef, full grey
+   TYPE IBM Plex Sans Arabic (Arabic + Latin) 700 / 400
+   LAYOUT laptop: one phone frame centred with a small caption; phone: the app fills the screen */
+:root{color-scheme:light dark;--page:light-dark(#dfeefa,#0b1724);--cap:light-dark(#35506b,#a9c3dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--page);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:24px max(16px,env(safe-area-inset-left,0px))}
+.cap{color:var(--cap);font-size:13px;margin:12px 0 0;text-align:center}
+.phone{--bg:#fff;--ink:#0d2238;--mut:#5b7088;--line:#dde6ef;--blue:#0a6fd6;--blue2:#e7f1fc;--deep:#073c75;--green:#12924f;--gbg:#e8f7ef;--red:#c62828;--rbg:#fdecec;color-scheme:light;width:390px;max-width:100%;height:844px;max-height:calc(100svh - 80px);background:var(--bg);color:var(--ink);border-radius:44px;border:10px solid #0d2238;box-shadow:0 20px 50px #0a2a4a33;display:flex;flex-direction:column;overflow:hidden;position:relative}
+@media(max-width:520px){body{padding:0}.phone{width:100%;height:100svh;max-height:none;border:0;border-radius:0;box-shadow:none}.cap{display:none}}
+.top{padding:14px 18px 10px;border-bottom:1px solid var(--line);display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:10px}
+.brand{font-weight:700;font-size:16px;flex:1;white-space:nowrap;overflow:hidden;display:flex;align-items:center;gap:8px}
+.logo{width:28px;height:28px;border-radius:8px;background:var(--blue);display:grid;place-items:center}
+.lang{border:1px solid var(--line);background:#fff;border-radius:20px;padding:4px 12px;font-weight:600;font-size:13px;font-family:inherit;color:var(--blue);cursor:pointer;font-family:inherit}
+.demo{border:0;background:none;color:var(--mut);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline}
+.back{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fff;display:grid;place-items:center;cursor:pointer}
+[dir=rtl] .flip{transform:scaleX(-1)}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+.steps i{height:5px;border-radius:3px;background:var(--line)}
+.steps i.on{background:var(--blue)}
+.stepl{font-size:13px;color:var(--mut)}
+.body{flex:1;overflow-y:auto;padding:18px}
+h1{font-size:24px;line-height:1.2;margin:0 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 16px;font-size:15px}
+h2{font-size:15px;margin:18px 0 8px}
+.card{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;margin-bottom:10px;background:#fff;width:100%;text-align:start;font:inherit;color:inherit}
+button.card{cursor:pointer}
+button.card:hover{border-color:var(--blue)}
+.pool{width:84px;height:84px;border-radius:14px;flex:none;overflow:hidden}
+.ci{flex:1;display:grid;gap:2px}
+.ct{font-weight:700;font-size:17px}
+.cm{color:var(--mut);font-size:14px}
+.price{font-weight:700;font-size:18px;color:var(--deep);white-space:nowrap}
+.badge{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;width:max-content}
+.b-ok{background:var(--gbg);color:var(--green)}.b-few{background:#fff4e0;color:#a35b00}.b-full{background:#eceff3;color:#6b7785}
+.card.full{background:#f6f8fa;color:#8a97a6}
+.card.full .ct{color:#6b7785}
+.card.sel{border:2px solid var(--blue);background:var(--blue2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:22px;padding:9px 14px;font-weight:500;font-size:15px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#eef3f8;border-radius:14px;padding:4px}
+.seg button{border:0;background:none;border-radius:11px;padding:11px;font-weight:600;font-size:15px;font-family:inherit;color:var(--mut);cursor:pointer}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0002}
+.foot{padding:12px 18px calc(14px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:#fff;display:grid;gap:10px}
+.cta{width:100%;border:0;border-radius:16px;background:var(--blue);color:#fff;font-weight:700;font-size:17px;font-family:inherit;padding:16px;cursor:pointer}
+.cta:disabled{background:#b9c8d8;cursor:not-allowed}
+.ghost{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink);font-weight:600;font-size:16px;font-family:inherit;padding:13px;cursor:pointer}
+.reward{background:var(--gbg);color:#0c6b39;border-radius:14px;padding:12px 14px;font-weight:600;font-size:15px;display:flex;gap:10px;align-items:center}
+.reward.tease{background:#f0f7ff;color:var(--deep);font-weight:500}
+.stepper{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:16px;padding:8px 12px;justify-content:space-between}
+.stepper button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--blue)}
+.stepper b{font-size:22px}
+.kid{border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:10px;display:grid;gap:8px}
+.kid label{font-size:13px;color:var(--mut);display:grid;gap:4px}
+.kid input{font-size:16px;font-family:inherit;border:1px solid #c7d3df;border-radius:12px;padding:11px 12px;width:100%;color:var(--ink);background:#fff}
+.kid input.err{border-color:var(--red);background:var(--rbg)}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.lines{display:grid;gap:8px;border:1px solid var(--line);border-radius:18px;padding:14px}
+.ln{display:flex;justify-content:space-between;gap:10px;font-size:15px}
+.ln span:last-child{white-space:nowrap}
+.ln.disc{color:var(--green);font-weight:600}
+.ln.tot{font-size:19px;font-weight:700;border-top:1px dashed var(--line);padding-top:10px}
+.old{text-decoration:line-through;color:var(--mut);font-weight:400;font-size:15px;margin-inline-end:6px}
+.pm{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;margin-bottom:8px;cursor:pointer;background:#fff;width:100%;font:inherit;color:inherit;text-align:start}
+.pm .ico{width:42px;height:28px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:700;color:#fff}
+.pm .dot{width:22px;height:22px;border-radius:50%;border:2px solid #c7d3df;margin-inline-start:auto;display:grid;place-items:center}
+.pm.on{border-color:var(--green)}
+.pm.on .dot{border:0;background:var(--green)}
+.alert{background:var(--rbg);color:#8e1c1c;border-radius:14px;padding:12px 14px;display:flex;gap:10px;margin-bottom:14px;font-size:15px}
+.sk{border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;gap:12px;margin-bottom:10px}
+.sh{background:linear-gradient(90deg,#edf1f5 25%,#f7f9fb 50%,#edf1f5 75%);background-size:200% 100%;animation:sh 1.2s infinite linear;border-radius:10px}
+@keyframes sh{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){.sh{animation:none}}
+.spin{width:22px;height:22px;border:3px solid #ffffff66;border-top-color:#fff;border-radius:50%;display:inline-block;animation:sp .8s linear infinite;vertical-align:middle}
+@keyframes sp{to{transform:rotate(1turn)}}
+.done{text-align:center;padding-top:6px}
+.done h1{font-size:26px}
+.ref{display:inline-block;background:var(--blue2);color:var(--deep);border-radius:12px;padding:6px 14px;font-weight:700;letter-spacing:.04em;margin:6px 0 16px}
+.kidrow{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line);padding:10px 0;text-align:start}
+.kidrow:last-child{border:0}
+.panel{position:absolute;inset:auto 12px 90px;background:#0d2238;color:#fff;border-radius:16px;padding:14px;display:grid;gap:8px;font-size:14px;z-index:5;box-shadow:0 10px 30px #0006}
+.panel button{border:1px solid #ffffff44;background:none;color:#fff;border-radius:10px;padding:9px;font-weight:500;font-size:14px;font-family:inherit;cursor:pointer;text-align:start}
+.panel button.on{background:#ffffff22}
+.note{font-size:13px;color:var(--mut);text-align:center}
+</style>
+
+<div class="phone" id="app" dir="rtl" lang="ar"></div>
+<p class="cap" id="cap">تصميم تجريبي قابل للضغط · بيانات ودفع وهمية</p>
+
+<script>
+{
+const T={
+ar:{club:'نادي موجة للسباحة',sw:'English',demo:'حالات',stepOf:(n)=>`الخطوة ${n} من 5`,
+names:['المواسم','الاختيار','التسجيل','الخصم','الدفع'],
+s1h:'اختر الموسم',s1s:'كلاسات سباحة للأطفال من 4 إلى 14 سنة',choose:'اختر',soon:'يفتح التسجيل 1 أبريل',perKid:'للطفل',
+s2h:'اختر الموعد',period:'الفترة',shift:'الشفت',morning:'صباحي',evening:'مسائي',group:'القروب',
+left:(n)=>`باقي ${n} أماكن`,open:'متوفر',full:'ممتلئ',fullWhy:'القروب ممتلئ (12 من 12)',tryOther:'جرّب نفس القروب في الشفت المسائي',
+s3h:'سجّل عيالك',s3s:'الاسم والعمر بس. الملاحظات الصحية اختيارية.',howMany:'كم طفل؟',kid:(n)=>`الطفل ${n}`,nm:'الاسم',age:'العمر',health:'ملاحظة صحية (اختياري)',healthPh:'مثلاً: ربو، حساسية',nmPh:'اسم الطفل',needName:'اكتب اسم كل طفل',pickHint:'اختر مجموعة عشان تكمل',
+tease:'🎁 أضف طفل ثاني ووفّر 10%',got:(p)=>`🎉 خصم العائلة ${p}% انضاف لك`,
+s4h:'مكافأة العائلة',s4s:'هذا ملخص طلبك قبل الدفع',saved:(p,a)=>`🎉 وفّرت ${a} بخصم العائلة ${p}%`,noDisc:'أضف طفل ثاني ووفّر 10%',sub:'المجموع',disc:(p)=>`خصم العائلة ${p}%`,tot:'الإجمالي',
+s5h:'الدفع',s5s:'اختر طريقة الدفع',card:'بطاقة ائتمان',payNow:(a)=>`ادفع ${a}`,paying:'جاري الدفع...',
+fail:'ما تم الدفع، وما انخصم شي من حسابك. جرّب مرة ثانية أو اختر طريقة ثانية.',
+okH:'تم التسجيل بنجاح',okS:'احفظ رقم التسجيل وورّيه في النادي أول يوم',refL:'رقم التسجيل',paid:'المبلغ المدفوع',again:'سجّل طفل آخر',
+next:'التالي',toPay:'كمّل للدفع',loading:'جاري تحميل المواسم...',
+dLoad:'اعرض تحميل المواسم',dFail:'الدفع القادم يفشل',dClose:'إغلاق',
+cap:'تصميم تجريبي قابل للضغط · بيانات ودفع وهمية',
+seasons:[['الموسم الشتوي','6 ديسمبر – 28 فبراير'],['موسم الربيع','7 مارس – 30 مايو'],['الموسم الصيفي','يونيو – أغسطس']],
+periods:['ديسمبر – يناير','يناير – فبراير'],
+groups:['البراعم · 4–6 سنوات','الأشبال · 7–9 سنوات','المتقدمين · 10–14 سنة'],days:'أحد وثلاثاء',cur:'د.ك'},
+en:{club:'Mawja Swim Club',sw:'عربي',demo:'States',stepOf:(n)=>`Step ${n} of 5`,
+names:['Seasons','Pick','Enroll','Discount','Pay'],
+s1h:'Choose a season',s1s:'Swim classes for kids aged 4 to 14',choose:'Choose',soon:'Opens 1 April',perKid:'per child',
+s2h:'Pick a time',period:'Period',shift:'Shift',morning:'Morning',evening:'Evening',group:'Group',
+left:(n)=>`${n} spots left`,open:'Available',full:'Full',fullWhy:'This group is full (12 of 12)',tryOther:'Try the same group in the evening',
+s3h:'Add your children',s3s:'Just name and age. Health notes are optional.',howMany:'How many children?',kid:(n)=>`Child ${n}`,nm:'Name',age:'Age',health:'Health note (optional)',healthPh:'e.g. asthma, allergy',nmPh:"Child's name",needName:'Please add each child’s name',pickHint:'Pick a group to continue',
+tease:'🎁 Add a second child and save 10%',got:(p)=>`🎉 Family discount ${p}% added`,
+s4h:'Your family reward',s4s:'Your order before you pay',saved:(p,a)=>`🎉 You saved ${a} with the ${p}% family discount`,noDisc:'Add a second child to save 10%',sub:'Subtotal',disc:(p)=>`Family discount ${p}%`,tot:'Total',
+s5h:'Payment',s5s:'Choose how to pay',card:'Credit card',payNow:(a)=>`Pay ${a}`,paying:'Paying...',
+fail:"Payment didn't go through. You were not charged. Try again or pick another method.",
+okH:"You're enrolled!",okS:'Keep this number and show it at the club on day one',refL:'Registration no.',paid:'Amount paid',again:'Enroll another child',
+next:'Next',toPay:'Continue to payment',loading:'Loading seasons...',
+dLoad:'Show seasons loading',dFail:'Next payment fails',dClose:'Close',
+cap:'Clickable prototype · sample data, no real payment',
+seasons:[['Winter season','6 Dec – 28 Feb'],['Spring season','7 Mar – 30 May'],['Summer season','Jun – Aug']],
+periods:['Dec – Jan','Jan – Feb'],
+groups:['Minnows · ages 4–6','Dolphins · ages 7–9','Sharks · ages 10–14'],days:'Sun & Tue',cur:'KWD'}};
+const PRICES=[45,40,50];
+const SLOTS={m:[['9:00',5],['10:00',0],['11:00',8]],e:[['4:30',6],['5:30',3],['6:30',9]]};
+const S={lang:'ar',step:0,loading:true,season:null,period:0,shift:'m',group:null,n:1,kids:[{n:'',a:'',h:''}],pm:'knet',paying:false,failNext:false,failed:false,showErr:false,panel:false,ref:''};
+const app=document.getElementById('app');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const t=()=>T[S.lang];
+const money=v=>S.lang==='ar'?`${v.toFixed(3)} ${t().cur}`:`${t().cur} ${v.toFixed(3)}`;
+const pct=()=>S.n>=3?15:S.n===2?10:0;
+const calc=()=>{const p=PRICES[S.season??0],sub=p*S.n,d=sub*pct()/100;return{p,sub,d,tot:sub-d}};
+const pool=(i)=>{const c=[['#3fa2f0','#0a6fd6'],['#5cc6e8','#1a86c9'],['#7fd0f0','#2c93cf']][i];return `<svg class="pool" viewBox="0 0 84 84" aria-hidden="true"><defs><linearGradient id="g${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient></defs><rect width="84" height="84" fill="url(#g${i})"/>${[21,42,63].map(y=>`<g>${Array.from({length:12},(_,k)=>`<circle cx="${k*7+3}" cy="${y}" r="2.6" fill="${k%2?'#fff':'#ffd84d'}"/>`).join('')}</g>`).join('')}<path d="M0 10 Q10 6 20 10 T40 10 T60 10 T84 10" stroke="#ffffff55" fill="none" stroke-width="2"/><path d="M0 52 Q10 48 20 52 T40 52 T60 52 T84 52" stroke="#ffffff44" fill="none" stroke-width="2"/></svg>`};
+const arrow=`<svg class="flip" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0d2238" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>`;
+const check=(s,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+function header(){const L=t();const showSteps=S.step<5;return `<div class="top"><div class="row">${S.step>0&&S.step<5?`<button class="back" data-a="back" aria-label="back">${arrow}</button>`:''}<div class="brand"><span class="logo">${check(18)}</span>${L.club}</div><button class="demo" data-a="panel">${L.demo}</button><button class="lang" data-a="lang">${L.sw}</button></div>${showSteps?`<div class="steps">${[0,1,2,3,4].map(i=>`<i class="${i<=S.step?'on':''}"></i>`).join('')}</div><div class="stepl">${L.stepOf(S.step+1)} · ${L.names[S.step]}</div>`:''}</div>`}
+function scr0(){const L=t();if(S.loading)return `<h1>${L.s1h}</h1><p class="sub">${L.loading}</p>${[0,1,2].map(()=>`<div class="sk"><div class="sh" style="width:84px;height:84px;border-radius:14px"></div><div style="flex:1;display:grid;gap:8px;align-content:center"><div class="sh" style="height:16px;width:70%"></div><div class="sh" style="height:12px;width:50%"></div><div class="sh" style="height:12px;width:30%"></div></div></div>`).join('')}`;
+return `<h1>${L.s1h}</h1><p class="sub">${L.s1s}</p>${L.seasons.map((s,i)=>i<2?`<button class="card" data-a="season" data-v="${i}">${pool(i)}<div class="ci"><span class="ct">${s[0]}</span><span class="cm">${s[1]} · ${L.days}</span><span class="badge b-ok">${L.open}</span></div><div style="text-align:center"><div class="price">${money(PRICES[i])}</div><div class="cm">${L.perKid}</div></div></button>`:`<div class="card full">${pool(i)}<div class="ci"><span class="ct">${s[0]}</span><span class="cm">${s[1]}</span><span class="badge b-full">${L.soon}</span></div></div>`).join('')}`}
+function scr1(){const L=t();const sl=SLOTS[S.shift];return `<h1>${L.s2h}</h1><p class="sub">${L.seasons[S.season][0]} · ${L.days}</p><h2>${L.period}</h2><div class="chips">${L.periods.map((p,i)=>`<button class="chip ${S.period===i?'on':''}" data-a="period" data-v="${i}">${p}</button>`).join('')}</div><h2>${L.shift}</h2><div class="seg"><button class="${S.shift==='m'?'on':''}" data-a="shift" data-v="m">☀︎ ${L.morning}</button><button class="${S.shift==='e'?'on':''}" data-a="shift" data-v="e">☾ ${L.evening}</button></div><h2>${L.group}</h2>${L.groups.map((g,i)=>{const[tm,left]=sl[i];if(!left)return `<div class="card full" style="display:grid;gap:8px"><div class="row"><div class="ci"><span class="ct">${g}</span><span class="cm">${tm}</span><span class="badge b-full">${L.full}</span></div></div><div class="cm">${L.fullWhy}</div><button class="ghost" data-a="tryE">${L.tryOther}</button></div>`;return `<button class="card ${S.group===i?'sel':''}" data-a="group" data-v="${i}"><div class="ci"><span class="ct">${g}</span><span class="cm">${tm}</span><span class="badge ${left<=3?'b-few':'b-ok'}">${L.left(left)}</span></div>${S.group===i?`<span class="dot" style="width:26px;height:26px;border-radius:50%;background:var(--blue);display:grid;place-items:center">${check(16)}</span>`:''}</button>`}).join('')}`}
+function scr2(){const L=t();return `<h1>${L.s3h}</h1><p class="sub">${L.s3s}</p><div class="stepper"><span>${L.howMany}</span><div class="row"><button data-a="minus" aria-label="-">−</button><b>${S.n}</b><button data-a="plus" aria-label="+">+</button></div></div><h2></h2>${S.kids.map((k,i)=>`<div class="kid"><b>${L.kid(i+1)}</b><div class="two"><label>${L.age}<input id="a${i}" data-k="a" data-i="${i}" inputmode="numeric" maxlength="2" value="${esc(k.a)}" placeholder="6"></label><label>${L.nm}<input id="n${i}" data-k="n" data-i="${i}" class="${S.showErr&&!k.n.trim()?'err':''}" value="${esc(k.n)}" placeholder="${L.nmPh}"></label></div><label>${L.health}<input id="h${i}" data-k="h" data-i="${i}" value="${esc(k.h)}" placeholder="${L.healthPh}"></label></div>`).join('')}${S.showErr?`<div class="alert">⚠︎ ${L.needName}</div>`:''}`}
+function scr3(){const L=t();const c=calc();return `<h1>${L.s4h}</h1><p class="sub">${L.s4s}</p>${pct()?`<div class="reward" style="font-size:17px;padding:16px">${L.saved(pct(),money(c.d))}</div>`:`<div class="reward tease">${L.noDisc}</div>`}<h2></h2><div class="lines">${S.kids.map((k,i)=>`<div class="ln"><span>${esc(k.n||L.kid(i+1))} · ${L.groups[S.group].split('·')[0]}</span><span>${money(c.p)}</span></div>`).join('')}<div class="ln"><span>${L.sub}</span><span>${money(c.sub)}</span></div>${pct()?`<div class="ln disc"><span>${L.disc(pct())}</span><span>− ${money(c.d)}</span></div>`:''}<div class="ln tot"><span>${L.tot}</span><span>${pct()?`<span class="old">${money(c.sub)}</span>`:''}${money(c.tot)}</span></div></div><p class="note">${L.seasons[S.season][0]} · ${L.periods[S.period]} · ${S.shift==='m'?L.morning:L.evening} ${SLOTS[S.shift][S.group][0]}</p>`}
+function scr4(){const L=t();const c=calc();const pms=[['knet','KNET','#1d4f91'],['card',L.card,'#0d2238'],['apple','Apple Pay','#000']];return `<h1>${L.s5h}</h1><p class="sub">${L.s5s}</p>${S.failed?`<div class="alert" role="alert">✕ ${L.fail}</div>`:''}${pms.map(([id,nm,col])=>`<button class="pm ${S.pm===id?'on':''}" data-a="pm" data-v="${id}"><span class="ico" style="background:${col}">${id==='knet'?'KNET':id==='card'?'VISA':''}</span><span>${nm}</span><span class="dot">${S.pm===id?check(14):''}</span></button>`).join('')}<h2></h2><div class="lines">${pct()?`<div class="ln disc"><span>${L.disc(pct())}</span><span>− ${money(c.d)}</span></div>`:''}<div class="ln tot" style="border:0;padding:0"><span>${L.tot}</span><span>${money(c.tot)}</span></div></div>`}
+function scr5(){const L=t();const c=calc();return `<div class="done"><svg width="120" height="120" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#e8f7ef"/><circle cx="60" cy="60" r="40" fill="#12924f"/>${Array.from({length:18},(_,k)=>{const a=k/18*Math.PI*2;return `<circle cx="${60+50*Math.cos(a)}" cy="${60+50*Math.sin(a)}" r="3" fill="${k%2?'#0a6fd6':'#ffd84d'}"/>`}).join('')}<path d="M42 61l12 12 25-26" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg><h1>${L.okH}</h1><p class="sub" style="margin:0">${L.okS}</p><div class="ref">${L.refL}: ${S.ref}</div><div class="lines" style="text-align:start">${S.kids.map((k,i)=>`<div class="kidrow"><b>${esc(k.n||L.kid(i+1))}</b><span class="cm">${L.groups[S.group].split('·')[0]} · ${S.shift==='m'?L.morning:L.evening} ${SLOTS[S.shift][S.group][0]}</span></div>`).join('')}<div class="ln tot"><span>${L.paid}</span><span>${money(c.tot)}</span></div></div><p class="note">${L.seasons[S.season][0]} · ${L.periods[S.period]} · ${L.days}</p></div>`}
+function footer(){const L=t();const c=calc();
+if(S.step===0)return '';
+if(S.step===1)return `<div class="foot">${S.group===null?`<p class="note" style="margin:0">${L.pickHint}</p>`:''}<button class="cta" data-a="next" ${S.group===null?'disabled':''}>${L.next}</button></div>`;
+if(S.step===2)return `<div class="foot"><div class="reward ${pct()?'':'tease'}">${pct()?L.got(pct()):L.tease}</div><button class="cta" data-a="next">${L.next}</button></div>`;
+if(S.step===3)return `<div class="foot"><button class="cta" data-a="next">${L.toPay}</button></div>`;
+if(S.step===4)return `<div class="foot"><button class="cta" data-a="pay" ${S.paying?'disabled':''}>${S.paying?`<span class="spin"></span> ${L.paying}`:L.payNow(money(c.tot))}</button></div>`;
+return `<div class="foot"><button class="ghost" data-a="restart">${L.again}</button></div>`}
+function panel(){const L=t();return S.panel?`<div class="panel"><button data-a="dLoad">↻ ${L.dLoad}</button><button class="${S.failNext?'on':''}" data-a="dFail">${S.failNext?'☑':'☐'} ${L.dFail}</button><button data-a="panel">${L.dClose}</button></div>`:''}
+function render(){const sc=[scr0,scr1,scr2,scr3,scr4,scr5][S.step]();const L=t();app.dir=S.lang==='ar'?'rtl':'ltr';app.lang=S.lang;document.documentElement.lang=S.lang;document.getElementById('cap').textContent=L.cap;app.innerHTML=header()+`<div class="body" id="body">${sc}</div>`+footer()+panel()}
+function load(){S.loading=true;S.step=0;render();setTimeout(()=>{S.loading=false;render()},1400)}
+function go(n){S.step=n;S.showErr=false;render();const b=document.getElementById('body');if(b)b.scrollTop=0}
+app.addEventListener('input',e=>{const el=e.target;if(el.dataset.k){S.kids[+el.dataset.i][el.dataset.k]=el.value;if(S.showErr&&el.dataset.k==='n'&&el.value.trim())el.classList.remove('err')}});
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a==='lang'){S.lang=S.lang==='ar'?'en':'ar';render()}
+else if(a==='panel'){S.panel=!S.panel;render()}
+else if(a==='dLoad'){S.panel=false;load()}
+else if(a==='dFail'){S.failNext=!S.failNext;render()}
+else if(a==='back'){S.failed=false;go(S.step-1)}
+else if(a==='season'){S.season=+v;S.group=null;go(1)}
+else if(a==='period'){S.period=+v;render()}
+else if(a==='shift'){S.shift=v;if(S.group!==null&&!SLOTS[v][S.group][1])S.group=null;render()}
+else if(a==='tryE'){S.shift='e';S.group=1;render()}
+else if(a==='group'){S.group=+v;render()}
+else if(a==='plus'&&S.n<6){S.n++;S.kids.push({n:'',a:'',h:''});render()}
+else if(a==='minus'&&S.n>1){S.n--;S.kids.pop();render()}
+else if(a==='pm'){S.pm=v;render()}
+else if(a==='next'){if(S.step===2&&S.kids.some(k=>!k.n.trim())){S.showErr=true;render();return}go(S.step+1)}
+else if(a==='pay'){S.paying=true;S.failed=false;render();setTimeout(()=>{S.paying=false;if(S.failNext){S.failNext=false;S.failed=true;render()}else{S.ref='SW-'+(24000+Math.floor(Math.random()*9000));go(5)}},1500)}
+else if(a==='restart'){Object.assign(S,{season:null,period:0,shift:'m',group:null,n:1,kids:[{n:'',a:'',h:''}],failed:false});go(0)}
+});
+load();
+}
+</script>
