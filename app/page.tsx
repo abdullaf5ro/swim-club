@@ -375,6 +375,10 @@ export default function Home() {
         {/* Body */}
         <div ref={bodyRef} className="flex-1 overflow-y-auto p-space-4">
           {screens[step]()}
+          {/* Site footer: sits at the end of the page content, follows the language toggle */}
+          <footer className="mt-space-4 border-t border-line pt-space-3 text-center text-[13px] text-ink-muted">
+            {t.built}
+          </footer>
         </div>
 
         {footer()}

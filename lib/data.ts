@@ -64,6 +64,7 @@ const ar = {
   dFail: "الدفع القادم يفشل",
   dClose: "إغلاق",
   cap: "تصميم تجريبي قابل للضغط · بيانات ودفع وهمية",
+  built: "بُني بـ Next.js · منشور على Vercel",
   seasons: [
     ["الموسم الشتوي", "6 ديسمبر – 28 فبراير"],
     ["موسم الربيع", "7 مارس – 30 مايو"],
@@ -137,6 +138,7 @@ const en: Texts = {
   dFail: "Next payment fails",
   dClose: "Close",
   cap: "Clickable prototype · sample data, no real payment",
+  built: "Built with Next.js · Deployed on Vercel",
   seasons: [
     ["Winter season", "6 Dec – 28 Feb"],
     ["Spring season", "7 Mar – 30 May"],
