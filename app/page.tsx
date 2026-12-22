@@ -1,10 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Skeleton } from "@/components/ui/skeleton";
-import StepProgress from "@/components/StepProgress";
-import LanguageToggle from "@/components/LanguageToggle";
+import AppHeader from "@/components/AppHeader";
 import SeasonCard from "@/components/SeasonCard";
 import PeriodChip from "@/components/PeriodChip";
 import ShiftToggle from "@/components/ShiftToggle";
@@ -13,16 +12,16 @@ import ChildCounter from "@/components/ChildCounter";
 import ChildForm, { type Child } from "@/components/ChildForm";
 import RewardToast from "@/components/RewardToast";
 import PriceSummary, { type PriceLine } from "@/components/PriceSummary";
-import PaymentMethod, { type PayId } from "@/components/PaymentMethod";
 import PrimaryButton from "@/components/PrimaryButton";
 import ErrorAlert from "@/components/ErrorAlert";
-import ConfirmationCard from "@/components/ConfirmationCard";
+import { supabase } from "@/lib/supabase";
 import { T, PRICES, SLOTS, money, discountPct, groupShort, type Lang, type Shift } from "@/lib/data";
 
 const emptyChild = (): Child => ({ name: "", age: "", health: "" });
 
 export default function Home() {
-  // Steps: 0 Seasons, 1 Pick, 2 Enroll, 3 Discount, 4 Pay, 5 Confirmation
+  // Steps: 0 Seasons, 1 Pick, 2 Enroll, 3 Discount. Pay and Confirmation live in /booking/[id].
+  const router = useRouter();
   const [lang, setLang] = useState<Lang>("ar");
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -31,13 +30,10 @@ export default function Home() {
   const [shift, setShift] = useState<Shift>("m");
   const [group, setGroup] = useState<number | null>(null);
   const [kids, setKids] = useState<Child[]>([emptyChild()]);
-  const [pay, setPay] = useState<PayId>("knet");
-  const [paying, setPaying] = useState(false);
-  const [failNext, setFailNext] = useState(false);
-  const [failed, setFailed] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [showErr, setShowErr] = useState(false);
   const [panel, setPanel] = useState(false);
-  const [refNo, setRefNo] = useState("");
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const t = T[lang];
@@ -89,29 +85,25 @@ export default function Home() {
     go(step + 1);
   }
 
-  function doPay() {
-    setPaying(true);
-    setFailed(false);
-    setTimeout(() => {
-      setPaying(false);
-      if (failNext) {
-        setFailNext(false);
-        setFailed(true);
-      } else {
-        setRefNo("SW-" + (24000 + Math.floor(Math.random() * 9000)));
-        go(5);
-      }
-    }, 1500);
-  }
-
-  function restart() {
-    setSeason(null);
-    setPeriod(0);
-    setShift("m");
-    setGroup(null);
-    setKids([emptyChild()]);
-    setFailed(false);
-    go(0);
+  // The booking is saved first (status "pending"); paying happens on its own page.
+  async function createBooking() {
+    if (saving) return;
+    setSaving(true);
+    setSaveFailed(false);
+    const { data, error } = await supabase.rpc("create_booking", {
+      p_service: season ?? 0,
+      p_period: period,
+      p_shift: shift,
+      p_group: group ?? 0,
+      p_children: kids,
+      p_lang: lang,
+    });
+    if (error) {
+      setSaving(false);
+      setSaveFailed(true);
+      return;
+    }
+    router.push(`/booking/${data}`);
   }
 
   const kidName = (k: Child, i: number) => k.name || t.kid(i + 1);
@@ -250,46 +242,15 @@ export default function Home() {
           total={m(total)}
           oldTotal={pct ? m(subtotal) : undefined}
         />
+        {saveFailed && (
+          <div className="mt-space-4">
+            <ErrorAlert icon="✕">{t.createFail}</ErrorAlert>
+          </div>
+        )}
         <p className="mt-space-3 text-center text-[13px] text-ink-muted">
           {t.seasons[season ?? 0][0]} · {t.periods[period]} · {shiftName} {slotTime}
         </p>
       </>
-    );
-  }
-
-  function Pay() {
-    return (
-      <>
-        <h1 className="mb-space-1 font-display text-2xl font-extrabold leading-[1.35]">{t.s5h}</h1>
-        <p className="mb-space-4 text-[15px] text-ink-muted">{t.s5s}</p>
-        {failed && <ErrorAlert icon="✕">{t.fail}</ErrorAlert>}
-        <PaymentMethod value={pay} cardLabel={t.card} onChange={setPay} />
-        <div className="h-space-4" />
-        <PriceSummary
-          compact
-          lines={pct ? [{ label: t.disc(pct), value: `− ${m(discount)}`, discount: true }] : []}
-          totalLabel={t.tot}
-          total={m(total)}
-        />
-      </>
-    );
-  }
-
-  function Done() {
-    return (
-      <ConfirmationCard
-        title={t.okH}
-        subtitle={t.okS}
-        refLabel={t.refL}
-        refNo={refNo}
-        kids={kids.map((k, i) => ({
-          name: kidName(k, i),
-          detail: `${groupShort(t, group ?? 0)} · ${shiftName} ${slotTime}`,
-        }))}
-        paidLabel={t.paid}
-        paid={m(total)}
-        note={`${t.seasons[season ?? 0][0]} · ${t.periods[period]} · ${t.days}`}
-      />
     );
   }
 
@@ -312,17 +273,10 @@ export default function Home() {
           <PrimaryButton onClick={next}>{t.next}</PrimaryButton>
         </>
       );
-    else if (step === 3) content = <PrimaryButton onClick={next}>{t.toPay}</PrimaryButton>;
-    else if (step === 4)
-      content = (
-        <PrimaryButton onClick={doPay} disabled={paying} loading={paying}>
-          {paying ? t.paying : t.payNow(m(total))}
-        </PrimaryButton>
-      );
     else
       content = (
-        <PrimaryButton look="ghost" onClick={restart}>
-          {t.again}
+        <PrimaryButton onClick={createBooking} disabled={saving} loading={saving}>
+          {saving ? t.creating : t.toPay}
         </PrimaryButton>
       );
     return (
@@ -332,45 +286,26 @@ export default function Home() {
     );
   }
 
-  const screens = [Seasons, Pick, Enroll, Discount, Pay, Done];
+  const screens = [Seasons, Pick, Enroll, Discount];
 
 
   return (
     <>
       <div className="phone" dir={lang === "ar" ? "rtl" : "ltr"} lang={lang}>
-        {/* Header */}
-        <div className="grid gap-space-2 border-b border-line px-space-4 pb-space-2 pt-space-3">
-          <div className="flex items-center gap-space-2">
-            {step > 0 && step < 5 && (
-              <button
-                type="button"
-                aria-label="back"
-                onClick={() => {
-                  setFailed(false);
-                  go(step - 1);
-                }}
-                className="grid size-(--control-s) cursor-pointer place-items-center rounded-(--radius-pill) border border-line-strong bg-surface-raised hover:bg-gulf-soft"
-              >
-                <ChevronRight className="flip size-(--icon-m) text-ink" strokeWidth={2} strokeLinecap="square" strokeLinejoin="miter" />
-              </button>
-            )}
-            <div className="flex flex-1 items-center gap-space-2 overflow-hidden whitespace-nowrap font-display text-base font-bold">
-              <span className="grid size-7 place-items-center rounded-(--radius-xs) bg-gulf">
-                <Check className="size-[18px] text-on-gulf" strokeWidth={3} strokeLinecap="square" strokeLinejoin="miter" />
-              </span>
-              {t.club}
-            </div>
-            <button
-              type="button"
-              onClick={() => setPanel((p) => !p)}
-              className="cursor-pointer border-0 bg-transparent text-[13px] text-ink-muted underline"
-            >
-              {t.demo}
-            </button>
-            <LanguageToggle label={t.sw} onToggle={() => setLang((l) => (l === "ar" ? "en" : "ar"))} />
-          </div>
-          {step < 5 && <StepProgress step={step} label={`${t.stepOf(step + 1)} · ${t.names[step]}`} />}
-        </div>
+        <AppHeader
+          t={t}
+          step={step}
+          onBack={step > 0 ? () => go(step - 1) : undefined}
+          onToggleLang={() => setLang((l) => (l === "ar" ? "en" : "ar"))}
+        >
+          <button
+            type="button"
+            onClick={() => setPanel((p) => !p)}
+            className="cursor-pointer border-0 bg-transparent text-[13px] text-ink-muted underline"
+          >
+            {t.demo}
+          </button>
+        </AppHeader>
 
         {/* Body */}
         <div ref={bodyRef} className="flex-1 overflow-y-auto p-space-4">
@@ -383,12 +318,11 @@ export default function Home() {
 
         {footer()}
 
-        {/* Hidden "States" panel for demoing loading and a failed payment */}
+        {/* Hidden "States" panel for demoing loading */}
         {panel && (
           <div className="absolute inset-x-3 bottom-[90px] z-[5] grid gap-space-2 rounded-(--radius-none) bg-ink p-space-4 text-sm text-ink-inverse">
             {[
               { label: `↻ ${t.dLoad}`, on: false, act: () => { setPanel(false); load(); } },
-              { label: `${failNext ? "☑" : "☐"} ${t.dFail}`, on: failNext, act: () => setFailNext((f) => !f) },
               { label: t.dClose, on: false, act: () => setPanel(false) },
             ].map((b, i) => (
               <button

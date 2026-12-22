@@ -1,5 +1,5 @@
 // All text and sample data, copied from the `T`, PRICES and SLOTS objects in design-reference.html.
-// No database: everything lives here.
+// PRICES here are for display only. The amount charged comes from the `services` table in Supabase.
 
 export type Lang = "ar" | "en";
 export type Shift = "m" | "e";
@@ -61,9 +61,25 @@ const ar = {
   toPay: "كمّل للدفع",
   loading: "جاري تحميل المواسم...",
   dLoad: "اعرض تحميل المواسم",
-  dFail: "الدفع القادم يفشل",
   dClose: "إغلاق",
   cap: "تصميم تجريبي قابل للضغط · بيانات ودفع وهمية",
+  payHint: "بنفتح لك صفحة الدفع الآمنة. بيانات بطاقتك ما تمر على موقعنا.",
+  creating: "جاري حفظ الحجز...",
+  createFail: "ما قدرنا نحفظ الحجز. جرّب مرة ثانية.",
+  startFail: "ما قدرنا نفتح صفحة الدفع. جرّب بعد شوي.",
+  payBusy: "طلب الدفع قيد التجهيز. انتظر دقيقة وجرّب مرة ثانية.",
+  waiting: "ننتظر تأكيد الدفع من البوابة. الصفحة تتحدث بروحها.",
+  resume: "ارجع لصفحة الدفع",
+  expiredMsg: "انتهت مهلة الدفع. تقدر تدفع من جديد.",
+  notFound: "ما لقينا هذا الحجز",
+  loadingBooking: "جاري تحميل الحجز...",
+  statuses: {
+    pending: "بانتظار الدفع",
+    awaiting_payment: "الدفع جارٍ",
+    paid: "مدفوع",
+    failed: "فشل الدفع",
+    expired: "انتهت المهلة",
+  },
   built: "بُني بـ Next.js · منشور على Vercel",
   seasons: [
     ["الموسم الشتوي", "6 ديسمبر – 28 فبراير"],
@@ -135,9 +151,25 @@ const en: Texts = {
   toPay: "Continue to payment",
   loading: "Loading seasons...",
   dLoad: "Show seasons loading",
-  dFail: "Next payment fails",
   dClose: "Close",
   cap: "Clickable prototype · sample data, no real payment",
+  payHint: "We'll open a secure payment page. Your card details never touch our site.",
+  creating: "Saving your booking...",
+  createFail: "We couldn't save the booking. Please try again.",
+  startFail: "We couldn't open the payment page. Try again shortly.",
+  payBusy: "Your payment is being prepared. Wait a minute, then try again.",
+  waiting: "Waiting for the gateway to confirm. This page updates by itself.",
+  resume: "Back to the payment page",
+  expiredMsg: "The payment window ran out. You can pay again.",
+  notFound: "We couldn't find this booking",
+  loadingBooking: "Loading your booking...",
+  statuses: {
+    pending: "Pending",
+    awaiting_payment: "Awaiting payment",
+    paid: "Paid",
+    failed: "Failed",
+    expired: "Expired",
+  },
   built: "Built with Next.js · Deployed on Vercel",
   seasons: [
     ["Winter season", "6 Dec – 28 Feb"],
