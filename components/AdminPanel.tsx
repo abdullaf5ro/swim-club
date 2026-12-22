@@ -5,9 +5,12 @@ import type { Session } from "@supabase/supabase-js";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import ErrorAlert from "@/components/ErrorAlert";
 import PaymentStatusBadge from "@/components/PaymentStatusBadge";
+import PaymentsSummary from "@/components/PaymentsSummary";
 import PrimaryButton from "@/components/PrimaryButton";
+import TransactionsTable, { type Transaction } from "@/components/TransactionsTable";
 import { T, groupShort, money } from "@/lib/data";
 import { supabase, type PaymentState } from "@/lib/supabase";
 
@@ -27,7 +30,7 @@ type Event = { id: number; old_status: PaymentState; new_status: PaymentState; s
 const t = T.ar;
 const when = (iso: string) => new Date(iso).toLocaleString("ar-KW", { dateStyle: "medium", timeStyle: "short" });
 
-/** /admin: sign in, then a live list of bookings. Read-only: the database refuses writes from here. */
+/** /admin: sign in, then a live totals, bookings and transactions. Read-only: the database refuses writes from here. */
 export default function AdminPanel() {
   const [session, setSession] = useState<Session | null | undefined>(undefined);
   useEffect(() => {
@@ -74,22 +77,30 @@ function SignIn() {
 function Bookings({ userId }: { userId: string }) {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [error, setError] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [events, setEvents] = useState<Event[]>([]);
 
   const load = useCallback(async () => {
-    const [admin, list] = await Promise.all([
+    const [admin, list, moves] = await Promise.all([
       supabase.from("admins").select("user_id").eq("user_id", userId).maybeSingle(),
       supabase
         .from("bookings")
         .select("id, ref_no, service_id, shift, group_index, children, payment_status, amount_kwd, created_at")
         .order("created_at", { ascending: false })
-        .limit(100),
+        .limit(1000),
+      supabase
+        .from("payment_events")
+        .select("id, new_status, source, detail, created_at, bookings(ref_no, amount_kwd)")
+        .order("id", { ascending: false })
+        .limit(200)
+        .overrideTypes<Transaction[], { merge: false }>(),
     ]);
-    setError(!!(admin.error || list.error));
+    setError(!!(admin.error || list.error || moves.error));
     if (!admin.error) setIsAdmin(!!admin.data);
     if (!list.error) setRows(list.data as Row[]);
+    if (!moves.error) setTransactions(moves.data);
   }, [userId]);
 
   // Any change to any booking re-reads the list, so badges flip without a refresh.
@@ -132,46 +143,62 @@ function Bookings({ userId }: { userId: string }) {
       {error && <ErrorAlert icon="✕">ما قدرنا نحمّل الحجوزات. حدّث الصفحة.</ErrorAlert>}
       {isAdmin === false && <ErrorAlert icon="✕">هذا الحساب ليس له صلاحية المشرف.</ErrorAlert>}
       {isAdmin && rows.length === 0 && <p className="text-ink-muted">ما فيه حجوزات للحين.</p>}
-      <div className="grid gap-space-3">
-        {rows.map((r) => (
-          <Card key={r.id} className="gap-space-2 rounded-(--radius-none) border border-line p-space-4 ring-0">
-            <div className="flex flex-wrap items-center justify-between gap-space-2">
-              <b className="font-numeric text-xl">SW-{r.ref_no}</b>
-              <PaymentStatusBadge status={r.payment_status}>{t.statuses[r.payment_status]}</PaymentStatusBadge>
-            </div>
-            <p className="text-[15px]">{r.children.map((c) => c.name).join("، ")}</p>
-            <p className="text-[13px] text-ink-muted">
-              {t.seasons[r.service_id][0]} · {groupShort(t, r.group_index)} · {r.shift === "m" ? t.morning : t.evening} · {when(r.created_at)}
-              {r.amount_kwd !== null && ` · ${money(Number(r.amount_kwd), "ar")}`}
-            </p>
-            <button
-              type="button"
-              aria-expanded={openId === r.id}
-              onClick={() => {
-                setEvents([]);
-                setOpenId(openId === r.id ? null : r.id);
-              }}
-              className="cursor-pointer justify-self-start text-sm text-gulf underline"
-            >
-              سجل الدفع
-            </button>
-            {openId === r.id && (
-              <ol className="grid gap-space-2 border-t border-line pt-space-2 text-[13px]">
-                {events.length === 0 && <li className="text-ink-muted">ما تغيّرت حالة هذا الحجز.</li>}
-                {events.map((e) => (
-                  <li key={e.id}>
-                    {when(e.created_at)} · {t.statuses[e.old_status]} ← {t.statuses[e.new_status]} ·{" "}
-                    <bdi className="text-ink-muted">
-                      {e.source}
-                      {e.detail && ` · ${e.detail}`}
-                    </bdi>
-                  </li>
+      {isAdmin && rows.length > 0 && (
+        <>
+          <PaymentsSummary bookings={rows} />
+          <Tabs dir="rtl" defaultValue="bookings">
+            <TabsList className="mb-space-2 h-11! w-full sm:w-72">
+              <TabsTrigger value="bookings">الحجوزات</TabsTrigger>
+              <TabsTrigger value="transactions">العمليات</TabsTrigger>
+            </TabsList>
+            <TabsContent value="bookings">
+              <div className="grid gap-space-3">
+                {rows.map((r) => (
+                  <Card key={r.id} className="gap-space-2 rounded-(--radius-none) border border-line p-space-4 ring-0">
+                    <div className="flex flex-wrap items-center justify-between gap-space-2">
+                      <b className="font-numeric text-xl">SW-{r.ref_no}</b>
+                      <PaymentStatusBadge status={r.payment_status}>{t.statuses[r.payment_status]}</PaymentStatusBadge>
+                    </div>
+                    <p className="text-[15px]">{r.children.map((c) => c.name).join("، ")}</p>
+                    <p className="text-[13px] text-ink-muted">
+                      {t.seasons[r.service_id][0]} · {groupShort(t, r.group_index)} · {r.shift === "m" ? t.morning : t.evening} · {when(r.created_at)}
+                      {r.amount_kwd !== null && ` · ${money(Number(r.amount_kwd), "ar")}`}
+                    </p>
+                    <button
+                      type="button"
+                      aria-expanded={openId === r.id}
+                      onClick={() => {
+                        setEvents([]);
+                        setOpenId(openId === r.id ? null : r.id);
+                      }}
+                      className="cursor-pointer self-start text-sm text-gulf underline"
+                    >
+                      سجل الدفع
+                    </button>
+                    {openId === r.id && (
+                      <ol className="grid gap-space-2 border-t border-line pt-space-2 text-[13px]">
+                        {events.length === 0 && <li className="text-ink-muted">ما تغيّرت حالة هذا الحجز.</li>}
+                        {events.map((e) => (
+                          <li key={e.id}>
+                            {when(e.created_at)} · {t.statuses[e.old_status]} ← {t.statuses[e.new_status]} ·{" "}
+                            <bdi className="text-ink-muted">
+                              {e.source}
+                              {e.detail && ` · ${e.detail}`}
+                            </bdi>
+                          </li>
+                        ))}
+                      </ol>
+                    )}
+                  </Card>
                 ))}
-              </ol>
-            )}
-          </Card>
-        ))}
-      </div>
+              </div>
+            </TabsContent>
+            <TabsContent value="transactions">
+              <TransactionsTable transactions={transactions} />
+            </TabsContent>
+          </Tabs>
+        </>
+      )}
     </>
   );
 }

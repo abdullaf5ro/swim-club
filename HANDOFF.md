@@ -22,7 +22,7 @@ This file explains it so nothing gets forgotten.
 5. **Pay** (`/booking/[id]`): "Continue to payment" saves the booking, then this page shows the total, a status badge and "Pay {total}". The customer pays on the UPayments page (KNET or card is chosen there, so `PaymentMethod` is no longer shown) and comes back here.
 6. **Confirmation** (same page): appears by itself once the webhook marks the booking `paid`: green check, registration number, each child, amount paid, "Enroll another child".
 
-`/admin`: sign in, live list of bookings with a colour per payment state, and the payment history of each booking.
+`/admin`: sign in, live totals (`PaymentsSummary`), list of bookings with a colour per payment state and the payment history of each one, and a table of all transactions (`TransactionsTable`).
 
 Money format: 3 decimals, "45.000 د.ك" in Arabic, "KWD 45.000" in English.
 All Arabic and English text is in the `T` object inside design-reference.html. Copy it exactly.
