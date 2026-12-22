@@ -1,0 +1,13 @@
+project_id = "drexmtvbeximjogsduvw"
+
+# These three check their callers themselves, so Supabase's own JWT check is off:
+# initiate-payment takes only a booking id, payment-webhook checks the gateway's signature,
+# expire-bookings checks the cron password.
+[functions.initiate-payment]
+verify_jwt = false
+
+[functions.payment-webhook]
+verify_jwt = false
+
+[functions.expire-bookings]
+verify_jwt = false
