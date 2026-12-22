@@ -19,8 +19,10 @@ This file explains it so nothing gets forgotten.
    - **Stranger-tap fix:** the Next button is disabled until a group is picked. Show the hint "Pick a group to continue" / "اختر مجموعة عشان تكمل" above it, and hide it once a group is picked.
 3. **Enroll**: counter for how many children (1–6). For each child: name (required), age, health note (optional). If a name is missing, show the error "Please add each child's name" and a red field. A banner at the bottom teases the family discount.
 4. **Discount**: family discount 10% for 2 children, 15% for 3 or more. Show the saved amount, subtotal, discount line in green, total with old price struck through.
-5. **Pay**: KNET (default), Credit card, Apple Pay. Button "Pay {total}". Fake 1.5 s "Paying..." spinner. A hidden "States" panel can make the next payment fail, showing "Payment didn't go through. You were not charged."
-6. **Confirmation**: green check, "You're enrolled!", registration number like SW-24xxx, each child with group and time, amount paid, button "Enroll another child".
+5. **Pay** (`/booking/[id]`): "Continue to payment" saves the booking, then this page shows the total, a status badge and "Pay {total}". The customer pays on the UPayments page (KNET or card is chosen there, so `PaymentMethod` is no longer shown) and comes back here.
+6. **Confirmation** (same page): appears by itself once the webhook marks the booking `paid`: green check, registration number, each child, amount paid, "Enroll another child".
+
+`/admin`: sign in, live list of bookings with a colour per payment state, and the payment history of each booking.
 
 Money format: 3 decimals, "45.000 د.ك" in Arabic, "KWD 45.000" in English.
 All Arabic and English text is in the `T` object inside design-reference.html. Copy it exactly.
@@ -45,4 +47,4 @@ All Arabic and English text is in the `T` object inside design-reference.html. C
 | ConfirmationCard | success screen with registration no. | Card |
 
 ## Out of scope
-No database, login, real payments, Git or GitHub.
+Customer accounts, real money, refunds.

@@ -13,12 +13,14 @@ Arabic (RTL) is the default language, with an English toggle (LTR).
 - Deploy: Vercel production
 
 ## Hard rules (never break)
-- No database, no login, no real payments. All data is sample data in code; payment is fake.
+- Bookings live in Supabase and are paid through UPayments **sandbox** (test cards only, no real money). Customers have no login; only `/admin` does.
+- Only edge functions may change `payment_status`, always through `set_payment_status()`. The return page never changes it.
+- The browser sends only the booking ID to `initiate-payment`. The amount comes from the `services` table.
 - Git and GitHub are allowed. Never commit secrets (.env files, API keys). One change per commit with a clear message.
 - Keep the 5-step journey exactly: Seasons → Pick (period, shift, group) → Enroll (children) → Discount → Pay → Confirmation.
 - Use the component names in HANDOFF.md. One component per file in `components/`. Reuse them; do not copy-paste the same UI twice.
 - Do not change text, prices, colours or steps unless I ask.
-- Do not install extra libraries beyond Next.js, Tailwind and shadcn/ui unless I approve.
+- Do not install extra libraries beyond Next.js, Tailwind, shadcn/ui and `@supabase/supabase-js` unless I approve.
 
 ## How to work with me
 - Small steps. After every change, tell me in plain words: which files you changed, what you changed, and how I can check it in the browser.
